@@ -72,6 +72,14 @@ nix-store --store "$TEST_ROOT/x" --check-validity "$regPath"
 # Ensure store info trusted works with local store
 nix --store "$TEST_ROOT/x" store info --json | jq -e '.trusted'
 
+if [[ $(id -u) != 0 ]]; then
+    mkdir "$TEST_ROOT/unreadable"
+    chmod 0 "$TEST_ROOT/unreadable"
+    [[ $(NIX_STORE_DIR=$TEST_ROOT/unreadable/store nix-instantiate --store "$TEST_ROOT/context-store" \
+        --eval --read-write-mode --expr 'builtins.readFile (builtins.toFile "context.txt" "hello")') = '"hello"' ]]
+    chmod 755 "$TEST_ROOT/unreadable"
+fi
+
 # Test building in a chroot store.
 if canUseSandbox; then
 

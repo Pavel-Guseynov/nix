@@ -16,6 +16,7 @@
 #include "nix/store/build.hh"
 #include "nix/util/strings.hh"
 #include "nix/util/util.hh"
+#include "nix/util/mounted-source-accessor.hh"
 #include "nix/util/os-string.hh"
 #include "nix/util/processes.hh"
 #include "nix/expr/value-to-json.hh"
@@ -172,6 +173,8 @@ SourcePath EvalState::realisePath(
             if (copyLazyPaths == CopyLazyPaths::Copy)
                 ensureLazyPathsCopied(context);
             path = {path.accessor, CanonPath(rewriteStrings(path.path.abs(), rewrites))};
+            if (!settings.pureEval && !settings.restrictEval && store->isInStore(path.path.abs()))
+                path.accessor = storeFS.cast<SourceAccessor>();
         }
         return resolveSymlinks ? path.resolveSymlinks(*resolveSymlinks) : path;
     } catch (Error & e) {
