@@ -341,6 +341,12 @@ struct BuildingStore : StoreDirConfig
     virtual const LocalSettings & getLocalSettings() const = 0;
 
     /**
+     * Keep a path the builder will create alive for the rest of this
+     * process, so concurrent garbage collection cannot delete it.
+     */
+    virtual void addTempRoot(const StorePath & path) = 0;
+
+    /**
      * Make the store that recursive-Nix daemon connections talk to.
      */
     virtual ref<Store> makeRecursiveNixStore(RestrictionContext & ctx) = 0;

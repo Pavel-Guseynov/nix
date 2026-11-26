@@ -308,6 +308,10 @@ std::optional<Descriptor> UnixDerivationBuilderImpl::startBuild()
                                            : /* If we are repairing or the path is totally valid, we'll need
                                                 to use a temporary path */
                                            makeFallbackPath(status.known->path);
+        /* Register before the builder can create this path. Without a filesystem
+           chroot, redirected and not-yet-known outputs live in the real store
+           and must survive concurrent garbage collection. */
+        store->addTempRoot(scratchPath);
         scratchOutputs.insert_or_assign(outputName, scratchPath);
 
         /* Substitute output placeholders with the scratch output paths.

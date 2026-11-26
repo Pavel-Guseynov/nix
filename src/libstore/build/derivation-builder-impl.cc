@@ -797,6 +797,11 @@ struct LocalBuildingStore : BuildingStore
         return localStore.config->getLocalSettings();
     }
 
+    void addTempRoot(const StorePath & path) override
+    {
+        localStore.addTempRoot(path);
+    }
+
     ref<Store> makeRecursiveNixStore(RestrictionContext & ctx) override
     {
         return makeRestrictedStore(
